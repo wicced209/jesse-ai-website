@@ -50,7 +50,15 @@
           "mimeType": "application/json",
           "maxTimeoutSeconds": 300
         }
-      ]
+      ],
+      "pricing": {
+        "mode": "per_record",
+        "per_record_amount": "0.01",
+        "minimum_amount": "0.02",
+        "maximum_amount": "1.00",
+        "max_records": 100,
+        "rule": "total = max(minimum_amount, per_record_amount * record_count); bare GET/HEAD quotes the minimum, validated unpaid POST states exact total"
+      }
     },
     {
       "resource": "https://jesse-ai.onrender.com/agent/ledger/verify/batch",
@@ -66,7 +74,15 @@
           "mimeType": "application/json",
           "maxTimeoutSeconds": 300
         }
-      ]
+      ],
+      "pricing": {
+        "mode": "per_record",
+        "per_record_amount": "0.0025",
+        "minimum_amount": "0.02",
+        "maximum_amount": "0.25",
+        "max_records": 100,
+        "rule": "total = max(minimum_amount, per_record_amount * record_count); bare GET/HEAD quotes the minimum, validated unpaid POST states exact total"
+      }
     },
     {
       "resource": "https://jesse-ai.onrender.com/agent/analyze",
