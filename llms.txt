@@ -102,10 +102,10 @@ Example body: {"message": "example message", "public_key_base64": "<1952-byte ke
 
 1. POST a valid JSON body with no payment header. An invalid body is rejected with HTTP 422 before any payment step and is never charged.
 2. A valid unpaid call returns HTTP 402 with a dual-version x402 challenge: a version 1 challenge in the body (accepts array with scheme "exact", network "base", maxAmountRequired in atomic USDC units, asset 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 (USDC on Base), payTo 0x42cF14893dE5aE59799043bE8032428FdFFB4452, the resource URL, maxTimeoutSeconds 300) plus the version 2 offer in a PAYMENT-REQUIRED header (network "eip155:8453"). A plain GET or HEAD on any paid endpoint returns the same 402 challenge for discovery before paying.
-3. Pay with any x402 client in USDC on Base and resend the request with the payment proof in the X-PAYMENT header (version 1) or the PAYMENT-SIGNATURE header (version 2). Both are accepted.
+3. Pay with any x402 client in USDC on Base and resend the request with the payment proof in the X-PAYMENT header (version 1) or the PAYMENT-SIGNATURE header (version 2). Both are accepted. New to x402: your client signs an EIP-3009 TransferWithAuthorization for the exact amount in the challenge and encodes it in that header; settlement is submitted through the facilitator (https://facilitator.payai.network) only after the paid work succeeds. Do not send a separate on-chain USDC transfer to the receiving address - a direct transfer is not a payment proof and buys nothing. The signed authorization is valid for the 300-second window in the challenge (maxTimeoutSeconds). Set your HTTP client timeout to at least 90 seconds: the hosted instance can sleep when idle and a first call may take about a minute while it wakes; a free status read (below) warms it. An invalid body (422) and a rejected payment proof (402 with an error naming the problem) are never charged.
 4. The response carries the result and its ledger receipt (block index and block hash) where the service seals its run.
 
-Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; batch seal 10000 atomic = $0.01 per record and batch verify 2500 atomic = $0.0025 per record, each with a 20000 atomic = $0.02 per-batch minimum (total is the greater of the minimum and per-record rate times record count, stated exactly in the 402 for your batch; a bare GET or HEAD on a batch path quotes the minimum); seal and channel 20000 atomic = $0.02; analyze, grounded consult, Solana diligence, EVM diligence, browser scan, and browser session open 50000 atomic = $0.05; browser action and buyer-code security audit 100000 atomic = $0.10; buyer-corpus retrieval ingest 50000 atomic = $0.05; retrieval query and ML-DSA-65 verification 20000 atomic = $0.02.
+Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; batch seal 10000 atomic = $0.01 per record and batch verify 2500 atomic = $0.0025 per record, each with a 20000 atomic = $0.02 per-batch minimum (total is the greater of the minimum and per-record rate times record count, stated exactly in the 402 for your batch, at most $1.00 for 100 seal records and $0.25 for 100 verify records; a bare GET or HEAD on a batch path quotes the minimum); seal and channel 20000 atomic = $0.02; analyze, grounded consult, Solana diligence, EVM diligence, browser scan, and browser session open 50000 atomic = $0.05; browser action and buyer-code security audit 100000 atomic = $0.10; buyer-corpus retrieval ingest 50000 atomic = $0.05; retrieval query and ML-DSA-65 verification 20000 atomic = $0.02.
 
 ## Free reads
 
@@ -113,6 +113,8 @@ Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; 
 - GET https://jesse-ai.onrender.com/agent/diligence/status
 - GET https://jesse-ai.onrender.com/agent/channel/status
 - GET https://jesse-ai.onrender.com/agent/consult/status
+- GET https://jesse-ai.onrender.com/agent/diligence/evm/status
+- POST https://jesse-ai.onrender.com/licensing/verify - free, rate-limited license validity check (license_id plus license_proof); validity only, no license is offered for sale
 - GET https://jesse-ai.onrender.com/openapi.json
 - GET https://jesse-ai.onrender.com/mirror/manifest - free public read of module fingerprints (hashes only); the sealed drift comparison against it is the paid lane above
 
