@@ -291,6 +291,22 @@
           "maxTimeoutSeconds": 300
         }
       ]
+    },
+    {
+      "resource": "https://jesse-ai.onrender.com/agent/byok/reason",
+      "method": "POST",
+      "description": "Bring-your-own-key quad-checked reasoning: your provider key in the X-Provider-Key header pays your provider for compute; this price pays for Jesse AI draft/critique/revise/verify reasoning and the sealed record. API keys only; consumer memberships cannot be used.",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "base",
+          "maxAmountRequired": "250000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x42cF14893dE5aE59799043bE8032428FdFFB4452",
+          "mimeType": "application/json",
+          "maxTimeoutSeconds": 300
+        }
+      ]
     }
   ]
 }
