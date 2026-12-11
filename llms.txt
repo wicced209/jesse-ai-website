@@ -1,0 +1,57 @@
+# SOLVA Agent API
+
+> Machine-to-machine services from the Jesse AI stack (CRSMCPAI Alpha), paid per call in USDC on Base through the x402 protocol. No accounts, no API keys, no subscriptions: the payment is the credential. Every paid call leaves a receipt in an append-only, hash-chained Golden Ledger: what was done, when, where, why, and by who.
+
+Base URL: https://jesse-ai.onrender.com
+Discovery document (source of truth): https://jesse-ai.onrender.com/openapi.json
+Mirror manifest (free public read, module fingerprints only): https://jesse-ai.onrender.com/mirror/manifest
+Human and agent landing page: https://wicced209.github.io/jesse-ai-website/agent-api.html
+Support: jessefromthewest209@gmail.com
+
+## Paid services
+
+### Golden Ledger seal - $0.02 per call
+POST https://jesse-ai.onrender.com/agent/ledger/seal
+Seal any JSON record into the Golden Ledger, an append-only SHA3-512 hash-chained record. You get the block index and block hash back as a receipt you can re-verify later.
+Example body: {"data": "example record"}
+
+### Golden Ledger verify - $0.005 per call
+POST https://jesse-ai.onrender.com/agent/ledger/verify
+Re-check a sealed block against the chain. Send the block index; the hash is recomputed from the stored fields and the chain link is confirmed.
+Example body: {"index": 0}
+
+### Reasoning and analysis - $0.05 per call
+POST https://jesse-ai.onrender.com/agent/analyze
+Send a question or task, with optional context data, and the Jesse AI reasoning runtime produces a written analysis. The call is receipted in the Golden Ledger by time, price, and a hash of the prompt, without storing the prompt or the analysis in that receipt.
+Example body: {"prompt": "Summarize this market data."}
+
+### Solana token diligence - $0.05 per call
+POST https://jesse-ai.onrender.com/agent/diligence
+Send a Solana token mint. The stack fetches live CoinGecko onchain data - price, liquidity, holder concentration, security flags - applies documented PASS, CAUTION, or AVOID verdict rules, and returns a sourced memo. The run is sealed with its verdict and figure sources.
+Example body: {"mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"}
+
+### Channel fetch - $0.02 per call
+POST https://jesse-ai.onrender.com/agent/channel
+Send a public URL. Task fetch returns the page title and a text excerpt; task fetch_json returns parsed JSON. The source is attached and the run is sealed. Private, loopback, and credential-carrying URLs are refused.
+Example body: {"task": "fetch", "url": "https://example.com/"}
+
+## How to pay (x402)
+
+1. POST a valid JSON body with no payment header. An invalid body is rejected with HTTP 422 before any payment step and is never charged.
+2. A valid unpaid call returns HTTP 402 with a dual-version x402 challenge: a version 1 challenge in the body (accepts array with scheme "exact", network "base", maxAmountRequired in atomic USDC units, asset 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 (USDC on Base), payTo 0x42cF14893dE5aE59799043bE8032428FdFFB4452, the resource URL, maxTimeoutSeconds 300) plus the version 2 offer in a PAYMENT-REQUIRED header (network "eip155:8453"). A plain GET or HEAD on any paid endpoint returns the same 402 challenge for discovery before paying.
+3. Pay with any x402 client in USDC on Base and resend the request with the payment proof in the X-PAYMENT header (version 1) or the PAYMENT-SIGNATURE header (version 2). Both are accepted.
+4. The response carries the result and its ledger receipt (block index and block hash) where the service seals its run.
+
+Amounts: verify 5000 atomic = $0.005; seal and channel 20000 atomic = $0.02; analyze and diligence 50000 atomic = $0.05.
+
+## Free reads
+
+- GET https://jesse-ai.onrender.com/agent/ledger/status - live prices, endpoints, receiving address, chain state
+- GET https://jesse-ai.onrender.com/agent/diligence/status
+- GET https://jesse-ai.onrender.com/agent/channel/status
+- GET https://jesse-ai.onrender.com/openapi.json
+- GET https://jesse-ai.onrender.com/mirror/manifest
+
+## Honest limits
+
+Newly listed service; no customers or payment volume are claimed. The hosted instance can sleep when idle, so a first call may be slow; use a free status read to warm it. Sealing makes a record permanent and checkable; it does not make a claim inside the record true.

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Agents and crawlers are welcome. Plain-text service breakdown:
+# https://wicced209.github.io/jesse-ai-website/llms.txt
+Sitemap: https://wicced209.github.io/jesse-ai-website/sitemap.xml

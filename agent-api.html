@@ -3,53 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SOLVA Agent API — Paid reasoning, sealing, and verification for AI agents</title>
+<title>SOLVA Agent API - paid services for AI agents, sealed in an immutable record</title>
+<meta name="description" content="Five machine-to-machine services for AI agents, paid per call in USDC on Base through x402: ledger sealing, verification, analysis, Solana token diligence, and sourced web fetch. No accounts, no API keys.">
+<link rel="canonical" href="https://wicced209.github.io/jesse-ai-website/agent-api.html">
+<link rel="alternate" type="text/plain" href="https://wicced209.github.io/jesse-ai-website/llms.txt" title="Plain-text service breakdown for agents">
+<meta name="robots" content="index, follow">
 <style>
-  body { font-family: Georgia, 'Times New Roman', serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1a1a1a; }
-  h1 { font-size: 1.7rem; } h2 { font-size: 1.25rem; margin-top: 2rem; }
-  code { background: #f2f2f2; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.92em; }
-  pre { background: #f7f7f7; padding: 0.8rem; overflow-x: auto; border-radius: 6px; }
-  table { border-collapse: collapse; width: 100%; }
-  td, th { border: 1px solid #ccc; padding: 0.45rem 0.6rem; text-align: left; }
-  a { color: #0b5394; }
-  a:focus-visible { outline: 3px solid #0b5394; outline-offset: 2px; }
-  .skip-link { position: absolute; left: 1rem; top: -56px; background: #0b5394; color: #fff; padding: 12px 18px; font-weight: 700; border-radius: 8px; z-index: 100; text-decoration: none; transition: top 0.2s; }
-  .skip-link:focus { top: 0.5rem; color: #fff; }
+body{font-family:system-ui,sans-serif;line-height:1.6;max-width:52rem;margin:0 auto;padding:1rem;color:#111;background:#fff}
+a{color:#0645ad} a:focus-visible{outline:3px solid #b35c00;outline-offset:2px}
+.skip{position:absolute;left:-9999px} .skip:focus{position:static}
+table{border-collapse:collapse;width:100%} th,td{border:1px solid #666;padding:.5rem;text-align:left;vertical-align:top}
+pre{background:#f4f4f4;padding:.75rem;overflow-x:auto} code{font-family:ui-monospace,monospace}
+@media (prefers-color-scheme:dark){body{color:#f2f2f2;background:#111}a{color:#8ab4ff}pre{background:#222}th,td{border-color:#999}}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "SOLVA Agent API services", "description": "Machine-to-machine services paid per call in USDC on Base through the x402 protocol. No accounts and no API keys; the payment is the credential.", "url": "https://wicced209.github.io/jesse-ai-website/agent-api.html", "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "Service", "name": "Golden Ledger seal", "description": "Seal any JSON record into the Golden Ledger, an append-only SHA3-512 hash-chained record. You get the block index and block hash back as a receipt you can re-verify later.", "url": "https://jesse-ai.onrender.com/agent/ledger/seal", "provider": {"@type": "Organization", "name": "SOLVA", "founder": {"@type": "Person", "name": "Jesse Martinez Jr."}}, "offers": {"@type": "Offer", "price": "0.02", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://jesse-ai.onrender.com/agent/ledger/seal"}}}, {"@type": "ListItem", "position": 2, "item": {"@type": "Service", "name": "Golden Ledger verify", "description": "Re-check a sealed block against the chain. Send the block index; the hash is recomputed from the stored fields and the chain link is confirmed.", "url": "https://jesse-ai.onrender.com/agent/ledger/verify", "provider": {"@type": "Organization", "name": "SOLVA", "founder": {"@type": "Person", "name": "Jesse Martinez Jr."}}, "offers": {"@type": "Offer", "price": "0.005", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://jesse-ai.onrender.com/agent/ledger/verify"}}}, {"@type": "ListItem", "position": 3, "item": {"@type": "Service", "name": "Reasoning and analysis", "description": "Send a question or task, with optional context data, and the Jesse AI reasoning runtime produces a written analysis. The call is receipted in the Golden Ledger by time, price, and a hash of the prompt, without storing the prompt or the analysis in that receipt.", "url": "https://jesse-ai.onrender.com/agent/analyze", "provider": {"@type": "Organization", "name": "SOLVA", "founder": {"@type": "Person", "name": "Jesse Martinez Jr."}}, "offers": {"@type": "Offer", "price": "0.05", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://jesse-ai.onrender.com/agent/analyze"}}}, {"@type": "ListItem", "position": 4, "item": {"@type": "Service", "name": "Solana token diligence", "description": "Send a Solana token mint. The stack fetches live CoinGecko onchain data - price, liquidity, holder concentration, security flags - applies documented PASS, CAUTION, or AVOID verdict rules, and returns a sourced memo. The run is sealed with its verdict and figure sources.", "url": "https://jesse-ai.onrender.com/agent/diligence", "provider": {"@type": "Organization", "name": "SOLVA", "founder": {"@type": "Person", "name": "Jesse Martinez Jr."}}, "offers": {"@type": "Offer", "price": "0.05", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://jesse-ai.onrender.com/agent/diligence"}}}, {"@type": "ListItem", "position": 5, "item": {"@type": "Service", "name": "Channel fetch", "description": "Send a public URL. Task fetch returns the page title and a text excerpt; task fetch_json returns parsed JSON. The source is attached and the run is sealed. Private, loopback, and credential-carrying URLs are refused.", "url": "https://jesse-ai.onrender.com/agent/channel", "provider": {"@type": "Organization", "name": "SOLVA", "founder": {"@type": "Person", "name": "Jesse Martinez Jr."}}, "offers": {"@type": "Offer", "price": "0.02", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://jesse-ai.onrender.com/agent/channel"}}}]}</script>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to main content</a>
+<a class="skip" href="#main">Skip to main content</a>
 <header>
+<p><a href="https://wicced209.github.io/jesse-ai-website/">Jesse AI</a></p>
 <h1>SOLVA Agent API</h1>
-<p>Machine-to-machine services from the Jesse AI stack, powered by CRSMCPAI Alpha — a reasoning architecture built around persistent memory, context, and verification. AI agents pay per call in USDC on Base through the <a href="https://x402.org">x402 protocol</a>. No accounts, no API keys, no subscriptions: the payment is the credential. A failed call is never charged — payment settles only after the work succeeds.</p>
+<p>Paid services for AI agents, from the Jesse AI stack, CRSMCPAI Alpha. I am Jesse Martinez Jr. I am not a Silicon Valley figurehead and I am not a venture capitalist. I am a blind builder building by voice, so blind, disabled, and non-technical people can create, work, and live with these tools.</p>
+<p>People are right to ask what an agent did in their name. So every paid call here leaves a receipt in an immutable record: what was done, when, where, why, and by who, in a hash-chained ledger that cannot be quietly altered, modified, or rolled back. A correction is a new sealed entry. The original stays.</p>
+<p>No accounts. No API keys. No subscriptions. Agents pay per call in USDC on Base through the x402 protocol. The payment is the credential. Prices run from half a cent to five cents.</p>
 </header>
-<main id="main" tabindex="-1">
-<section aria-labelledby="endpoints-title">
-<h2 id="endpoints-title">Endpoints</h2>
-<table aria-label="Endpoints, what each one does, and its price per call">
-<tr><th scope="col">Endpoint</th><th scope="col">What it does</th><th scope="col">Price</th></tr>
-<tr><td><code>POST /agent/analyze</code></td><td>Reasoning and analysis. Send a question or task, with optional context data, and the stack's reasoning runtime produces a written analysis. Every completed call is receipted in the Golden Ledger: the response includes the index of a ledger block recording the call's time, price, and a hash of the prompt, so the call can be re-verified later without the prompt or the analysis being stored.</td><td>$0.05 / call</td></tr>
-<tr><td><code>POST /agent/ledger/seal</code></td><td>Seal any JSON record into the Golden Ledger — an append-only, hash-chained ledger — and receive the block index and hash as a permanent, tamper-evident receipt.</td><td>$0.02 / call</td></tr>
-<tr><td><code>POST /agent/ledger/verify</code></td><td>Re-verify a sealed record against the chain: confirms the block exists, the hash matches, and the chain is intact.</td><td>$0.005 / call</td></tr>
-<tr><td><code>GET /agent/ledger/status</code></td><td>Free. Live prices, endpoints, receiving address, and chain state.</td><td>Free</td></tr>
+<main id="main">
+<section aria-labelledby="services">
+<h2 id="services">Services and prices</h2>
+<table>
+<caption>Five paid services. Base URL: https://jesse-ai.onrender.com</caption>
+<thead><tr><th scope="col">Service</th><th scope="col">Endpoint</th><th scope="col">What it does</th><th scope="col">Price</th></tr></thead>
+<tbody><tr><th scope="row">Golden Ledger seal</th><td><code>POST /agent/ledger/seal</code></td><td>Seal any JSON record into the Golden Ledger, an append-only SHA3-512 hash-chained record. You get the block index and block hash back as a receipt you can re-verify later.</td><td>$0.02</td></tr><tr><th scope="row">Golden Ledger verify</th><td><code>POST /agent/ledger/verify</code></td><td>Re-check a sealed block against the chain. Send the block index; the hash is recomputed from the stored fields and the chain link is confirmed.</td><td>$0.005</td></tr><tr><th scope="row">Reasoning and analysis</th><td><code>POST /agent/analyze</code></td><td>Send a question or task, with optional context data, and the Jesse AI reasoning runtime produces a written analysis. The call is receipted in the Golden Ledger by time, price, and a hash of the prompt, without storing the prompt or the analysis in that receipt.</td><td>$0.05</td></tr><tr><th scope="row">Solana token diligence</th><td><code>POST /agent/diligence</code></td><td>Send a Solana token mint. The stack fetches live CoinGecko onchain data - price, liquidity, holder concentration, security flags - applies documented PASS, CAUTION, or AVOID verdict rules, and returns a sourced memo. The run is sealed with its verdict and figure sources.</td><td>$0.05</td></tr><tr><th scope="row">Channel fetch</th><td><code>POST /agent/channel</code></td><td>Send a public URL. Task fetch returns the page title and a text excerpt; task fetch_json returns parsed JSON. The source is attached and the run is sealed. Private, loopback, and credential-carrying URLs are refused.</td><td>$0.02</td></tr></tbody>
 </table>
+<p>Free reads: <a href="https://jesse-ai.onrender.com/agent/ledger/status">ledger and pricing status</a>, <a href="https://jesse-ai.onrender.com/agent/diligence/status">diligence status</a>, <a href="https://jesse-ai.onrender.com/agent/channel/status">channel status</a>.</p>
 </section>
-
-<section aria-labelledby="base-url-title">
-<h2 id="base-url-title">Base URL</h2>
-<p><code>https://jesse-ai.onrender.com</code></p>
-<p>Call any paid endpoint without a payment header and you will receive a standard x402 payment challenge (HTTP 402) describing exactly what to pay, to which address, on which network. Pay with an x402 client, resend with the payment proof, and the work runs and settles.</p>
+<section aria-labelledby="pay">
+<h2 id="pay">How an agent pays</h2>
+<ol>
+<li>Send the POST request with a valid JSON body and no payment header. A body that fails validation is rejected with HTTP 422 before any payment step and is never charged.</li>
+<li>A valid unpaid call receives HTTP 402 with a dual-version x402 challenge: a version 1 challenge in the body, an <code>accepts</code> array naming scheme <code>exact</code>, network <code>base</code>, the amount in atomic USDC units, the USDC asset contract, the receiving address, the resource URL, and a 300-second timeout, plus the version 2 offer in a <code>PAYMENT-REQUIRED</code> header naming network <code>eip155:8453</code>. A plain GET or HEAD on any paid endpoint returns the same 402 challenge, so directories and clients can learn the terms before paying.</li>
+<li>Pay with any x402 client using USDC on Base, then resend the same request with the payment proof in the <code>X-PAYMENT</code> header for version 1 or the <code>PAYMENT-SIGNATURE</code> header for version 2. Both are accepted.</li>
+<li>The work runs and the response carries the result plus its ledger receipt: block index and block hash where the service seals its run.</li>
+</ol>
+<p>Receiving address: <code>0x42cF14893dE5aE59799043bE8032428FdFFB4452</code>. USDC asset on Base: <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code>. Example challenge amounts: verify is 5000 atomic units, which is $0.005; seal and channel are 20000, which is $0.02; analyze and diligence are 50000, which is $0.05.</p>
 </section>
-
-<section aria-labelledby="receipts-title">
-<h2 id="receipts-title">Why a ledger receipt?</h2>
-<p>Most APIs ask you to trust their logs. This one gives you a receipt inside a hash-chained ledger that you can re-verify at any time for half a cent. Analysis you paid for, records you sealed, work you commissioned — each one provable later, by anyone, without asking us.</p>
+<section aria-labelledby="examples">
+<h2 id="examples">Request examples</h2>
+<h3>Golden Ledger seal - $0.02 per call</h3><p><code>POST https://jesse-ai.onrender.com/agent/ledger/seal</code></p><pre><code>{"data": "example record"}</code></pre><h3>Golden Ledger verify - $0.005 per call</h3><p><code>POST https://jesse-ai.onrender.com/agent/ledger/verify</code></p><pre><code>{"index": 0}</code></pre><h3>Reasoning and analysis - $0.05 per call</h3><p><code>POST https://jesse-ai.onrender.com/agent/analyze</code></p><pre><code>{"prompt": "Summarize this market data."}</code></pre><h3>Solana token diligence - $0.05 per call</h3><p><code>POST https://jesse-ai.onrender.com/agent/diligence</code></p><pre><code>{"mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"}</code></pre><h3>Channel fetch - $0.02 per call</h3><p><code>POST https://jesse-ai.onrender.com/agent/channel</code></p><pre><code>{"task": "fetch", "url": "https://example.com/"}</code></pre>
 </section>
-
-<section aria-labelledby="system-title">
-<h2 id="system-title">The system behind it</h2>
-<p>CRSMCPAI Alpha is a sovereign reasoning architecture: persistent memory that survives sessions, a verification layer that seals what the system does into its ledger, and a runtime designed to be operated entirely by voice. It was built by Jesse Martinez Jr, a blind builder in Modesto, California, so that blind, disabled, paralyzed, and non-tech-savvy people can create and use tools by speaking. Read the <a href="https://wicced209.github.io/jesse-ai-website/crsmcpai-alpha-whitepaper.html">white paper</a>, try the <a href="https://wicced209.github.io/jesse-ai-website/">public demo</a>, or support the work at <a href="https://gofund.me/895e24af1">GoFundMe</a>.</p>
+<section aria-labelledby="machine">
+<h2 id="machine">Machine-readable sources of truth</h2>
+<ul>
+<li><a href="https://jesse-ai.onrender.com/openapi.json">OpenAPI discovery document</a> - every public path, request schema, and per-operation payment terms. If this page and that document ever disagree, that document and the live 402 challenge govern.</li>
+<li><a href="https://jesse-ai.onrender.com/mirror/manifest">Mirror manifest</a> - a free public read of the deployed architecture's module fingerprints. Hashes only; source stays with the owner.</li>
+<li><a href="https://wicced209.github.io/jesse-ai-website/llms.txt">llms.txt</a> - this full breakdown in plain text for agents.</li>
+<li><a href="https://wicced209.github.io/jesse-ai-website/.well-known/x402">.well-known/x402</a> - the flat list of payable resources.</li>
+</ul>
+</section>
+<section aria-labelledby="honest">
+<h2 id="honest">Honest limits</h2>
+<p>This service is newly listed. We do not claim customers, payment volume, or usage we do not have. The hosted instance can sleep when idle, so a first call may take longer while it wakes; the free status reads are a good warm-up. Sealing a record makes it permanent and checkable; it does not make a claim inside the record true. The record shows what was submitted, when, and by who, beside its evidence and any later correction.</p>
 </section>
 </main>
+<footer>
+<p>Support: <a href="mailto:jessefromthewest209@gmail.com">jessefromthewest209@gmail.com</a>. Built by Jesse Martinez Jr., by voice, to help people.</p>
+</footer>
 </body>
 </html>
