@@ -20,20 +20,83 @@ POST https://jesse-ai.onrender.com/agent/ledger/verify
 Re-check a sealed block against the chain. Send the block index; the hash is recomputed from the stored fields and the chain link is confirmed.
 Example body: {"index": 0}
 
+### Golden Ledger batch seal - $0.01 per record, $0.02 minimum per batch, up to 100 records
+POST https://jesse-ai.onrender.com/agent/ledger/seal/batch
+Seal up to 100 JSON records in one call, in order, with every receipt (position, block index, block hash) returned in order. Half the single-seal price per record for agents sealing many tiny records at once; the per-batch minimum covers settlement overhead and keeps tiny batches honest. Per-record size cap matches the single seal lane (8192 serialized characters); total serialized records cap 262144 characters. All records are validated before any payment step. If sealing fails mid-batch, payment is not settled, the caller is not charged, and the error reports exactly which records sealed (with receipts; sealed records are append-only and not rolled back) and which did not. A bare GET or HEAD quotes the $0.02 minimum; the 402 answering a validated unpaid POST states the exact total for that batch size.
+Example body: {"records": [{"data": "example record one"}, {"data": "example record two"}]}
+Each record may also be a bare JSON value, treated as the data.
+
+### Golden Ledger batch verify - $0.0025 per record, $0.02 minimum per batch, up to 100 records
+POST https://jesse-ai.onrender.com/agent/ledger/verify/batch
+Re-check up to 100 sealed blocks in one call, with per-item verdicts in order. Each item is a block index or {"index": 0, "block_hash": "optional expected hash"}; {"indexes": [0, 1]} is also accepted. Half the single-verify price per record, same per-batch minimum reasoning. All items are validated before any payment step. A bare GET or HEAD quotes the $0.02 minimum; the 402 answering a validated unpaid POST states the exact total for that batch size.
+Example body: {"items": [0, 1]}
+
 ### Reasoning and analysis - $0.05 per call
 POST https://jesse-ai.onrender.com/agent/analyze
 Send a question or task, with optional context data, and the Jesse AI reasoning runtime produces a written analysis. The call is receipted in the Golden Ledger by time, price, and a hash of the prompt, without storing the prompt or the analysis in that receipt.
 Example body: {"prompt": "Summarize this market data."}
+
+### Grounded consult - $0.05 per call
+POST https://jesse-ai.onrender.com/agent/consult
+Grounded consult over sources you supply: send a question plus your source documents in the call, and the lane answers only from the sources you supplied - the relevant passages quoted back with a citation to the supplied source each came from - or abstains honestly when your supplied material does not answer the question. Nothing outside your supplied corpus is read: no owner record, no private material, no model memory. An abstention is a successful paid outcome: you pay for the grounded check, not a guaranteed answer. Same $0.05 as analyze because it is the same class of call - a grounded answer with sources, or an honest abstention, with a sealed receipt. Caps: question 2000 characters; 1-20 sources; 20000 characters per source; 60000 characters total. A call with no corpus is refused before payment. Each source may name the supplied sources it supersedes; superseded sources are excluded, so your correction overrides the material it corrects. The receipt seals time, price, verdict, and hashes of the question and corpus - never their text. At most 2 consults run at once; a call arriving while the lane is full is refused with a typed 503 before payment verification, so a refused buyer is not charged.
+Example body: {"question": "What color is the lighthouse?", "corpus": [{"title": "Harbor guide", "text": "The lighthouse at the harbor mouth is painted red and white. It was built in 1901."}]}
+Each corpus entry is {"text": "...", "title": "optional", "url": "optional citation label, never fetched", "supersedes": [optional indexes]} or a bare text string.
 
 ### Solana token diligence - $0.05 per call
 POST https://jesse-ai.onrender.com/agent/diligence
 Send a Solana token mint. The stack fetches live CoinGecko onchain data - price, liquidity, holder concentration, security flags - applies documented PASS, CAUTION, or AVOID verdict rules, and returns a sourced memo. The run is sealed with its verdict and figure sources.
 Example body: {"mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"}
 
+### EVM token diligence - $0.05 per call
+POST https://jesse-ai.onrender.com/agent/diligence/evm
+Send an EVM token contract address and network (Base or Ethereum). The stack fetches live CoinGecko onchain data - price, liquidity, pool age, holder concentration, honeypot and GT-score security flags - applies documented PASS, CAUTION, or AVOID verdict rules, and returns a sourced memo. Same verdict machinery and sealed sourced memo as Solana token diligence, for Ethereum-side tokens, at the same price. Missing security or holder data caps the verdict at CAUTION; a PASS is never issued on unverified data. Networks covered: Base and Ethereum only. The run is sealed with its verdict and figure sources.
+Example body: {"address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "network": "base"}
+Network is "base" for Base or "eth" (or "ethereum") for Ethereum; other networks are refused at validation, before any payment step. Optional comparables: up to 3 contract addresses on the same network. Same price as Solana diligence because it is the same verdict machinery and sealed sourced memo, for Ethereum-side tokens. Limits: Base and Ethereum only; holder distribution includes exchange, treasury, and contract wallets; mint/freeze authority are Solana-only concepts, so the EVM verdict substitutes the honeypot flag, GT score, holder concentration, developer holding, and pool age.
+
 ### Channel fetch - $0.02 per call
 POST https://jesse-ai.onrender.com/agent/channel
 Send a public URL. Task fetch returns the page title and a text excerpt; task fetch_json returns parsed JSON. The source is attached and the run is sealed. Private, loopback, and credential-carrying URLs are refused.
 Example body: {"task": "fetch", "url": "https://example.com/"}
+
+### Browser scan - $0.05 per call
+POST https://jesse-ai.onrender.com/agent/browser/scan
+One-shot browser read: submit a public URL and the Jesse AI browser lane opens it in a real, human-paced browser session, returns the page title, a text excerpt, and its numbered links and forms, seals the intent and outcome into the Golden Ledger, and closes the session. Each call is a real paced browser session with sealed intent and outcome; the price covers bandwidth and compute and acts as abuse resistance. Private, loopback, and credential-carrying URLs are refused, re-checked at every redirect.
+Example body: {"url": "https://example.com/"}
+
+### Browser session - $0.05 to open, $0.10 per action
+POST https://jesse-ai.onrender.com/agent/browser/session
+Open a paid browser session on a public URL. You get the first page scan (title, excerpt, numbered links and forms) plus a session id bound to your payer address; a session id paid for by another address is refused. Sessions live at most 10 minutes and 20 actions.
+Example body: {"url": "https://example.com/"}
+POST https://jesse-ai.onrender.com/agent/browser/session/{session_id}/act
+One person-mode action per paid call: read, follow_link, submit_form, back, or close. Human-paced, page state read back after every action, intent and outcome sealed. No bulk actions. Password forms are never submitted, and neither are forms posting to login, sign-in, checkout, payment, billing, or auth endpoints; credential and card field names are refused.
+Example body: {"action": "follow_link", "link_index": 0}
+Browser limit, stated plainly: this instance binds a real HTTP session engine, not a full graphical JavaScript engine. That engine binds at the owner's execution seat or on a larger host behind the same machinery. JavaScript-heavy pages read thin and say so; nothing is invented in their place. The lane identifies itself honestly and uses no disguise machinery.
+
+### Mirror drift verify - $0.01 per call
+POST https://jesse-ai.onrender.com/mirror/verify/paid
+Mirror drift verify: submit a manifest (entries of path plus SHA-256 hash) and receive a sealed exact drift verdict against this stack's live mirror manifest, computed from the deployed files at request time - matching count, differing paths with both hashes, paths only here, paths only there, both manifest digests, and a verdict of exact-match or drifted, sealed into the Golden Ledger with the receipt returned. An agent running a copy of a stack, or checking one, pays a cent for that sealed exact verdict instead of trusting a claim. The live manifest itself (GET /mirror/manifest) stays a free public read; this lane sells the sealed comparison, not the fingerprints. Hashes and paths only: never source, never file contents, never environment or secret material. Your path strings are inert labels compared as text and are never used for filesystem access. Caps, all validated before payment: 1-1000 entries, path at most 512 characters, payload at most 524288 bytes, no duplicate paths. At most 4 drift verifies run at once; a call arriving while the lane is full is refused with a typed 503 before payment verification, so a refused buyer is not charged. If the verdict cannot be sealed, the call fails and payment is not settled.
+Example body: {"entries": [{"path": "api/mirror.py", "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}]}
+A nested manifest object or a bare entry list is also accepted, the same shapes the free manifest returns.
+
+### Buyer-corpus retrieval ingest - $0.05 per call
+POST https://jesse-ai.onrender.com/agent/retrieval/ingest
+Send your own documents and receive an isolated namespace id plus an access token shown once (only its hash is kept). Documents are chunked and embedded with a deterministic local hashing embedder (word and sub-word features, 384 dimensions, cosine ranking) - real vector retrieval, not a learned semantic model and no model call; strongest when queries share vocabulary with your passages. Only your ingested text is ever embedded or returned; no owner corpus is read and namespaces cannot read each other. Namespaces live in process memory only, expire after 24 hours, and are lost on restart or redeploy. Caps: 1-50 documents, 8000 characters each, 120000 total, at most 300 passages. Receipt seals hashes and counts only.
+Example body: {"documents": [{"title": "Harbor guide", "text": "The lighthouse at the harbor mouth is painted red and white."}]}
+
+### Buyer-corpus retrieval query - $0.02 per call
+POST https://jesse-ai.onrender.com/agent/retrieval/query
+Send your namespace id, access token, and query; receive ranked passages from your own ingested corpus only, exact excerpts of your documents, scored by the deterministic hashing embedder (not a learned semantic model). A wrong token, unknown namespace, and expired namespace answer the same typed refusal and are not charged. An empty result list is a successful paid outcome. Caps: query 2000 characters, top_k 1-10. Receipt seals hashes only.
+Example body: {"namespace_id": "from-ingest", "access_token": "from-ingest", "query": "What color is the lighthouse?", "top_k": 5}
+
+### Buyer-code security audit - $0.10 per call
+POST https://jesse-ai.onrender.com/agent/code-audit
+Deterministic static security audit of code you supply as text: Python AST checks (dynamic execution, shell execution, unsafe deserialization, weak hashes, disabled TLS verification, SQL string building, hardcoded secret assignments) plus universal pattern checks (private-key blocks, cloud key shapes). Code is parsed, never executed, never imported, and no model call is made. Findings carry rule, severity, line, and guidance only; your code and secret-looking values are never echoed or sealed. A clean result means no checked pattern matched, not proof the code is safe. Caps: code at most 60000 characters; language python, javascript, or generic.
+Example body: {"code": "import subprocess\nsubprocess.run(cmd, shell=True)\n", "language": "python"}
+
+### ML-DSA-65 signature verification - $0.02 per call
+POST https://jesse-ai.onrender.com/agent/pq-verify
+Post-quantum signature verification of your own material: send an ML-DSA-65 (FIPS 204) public key, message, and signature; receive a sealed valid or invalid verdict from pure-Python post-quantum primitives. Verify only; nothing is signed and no owner key is touched. An invalid verdict is a successful paid outcome. Caps validated before payment: message 20000 characters, public key exactly 1952 bytes and signature exactly 3309 bytes after base64 decoding. Receipt seals hashes only. Self-consistency and spec-construction evidence; no ACVP claim.
+Example body: {"message": "example message", "public_key_base64": "<1952-byte key, base64>", "signature_base64": "<3309-byte signature, base64>"}
 
 ## How to pay (x402)
 
@@ -42,16 +105,17 @@ Example body: {"task": "fetch", "url": "https://example.com/"}
 3. Pay with any x402 client in USDC on Base and resend the request with the payment proof in the X-PAYMENT header (version 1) or the PAYMENT-SIGNATURE header (version 2). Both are accepted.
 4. The response carries the result and its ledger receipt (block index and block hash) where the service seals its run.
 
-Amounts: verify 5000 atomic = $0.005; seal and channel 20000 atomic = $0.02; analyze and diligence 50000 atomic = $0.05.
+Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; batch seal 10000 atomic = $0.01 per record and batch verify 2500 atomic = $0.0025 per record, each with a 20000 atomic = $0.02 per-batch minimum (total is the greater of the minimum and per-record rate times record count, stated exactly in the 402 for your batch; a bare GET or HEAD on a batch path quotes the minimum); seal and channel 20000 atomic = $0.02; analyze, grounded consult, Solana diligence, EVM diligence, browser scan, and browser session open 50000 atomic = $0.05; browser action and buyer-code security audit 100000 atomic = $0.10; buyer-corpus retrieval ingest 50000 atomic = $0.05; retrieval query and ML-DSA-65 verification 20000 atomic = $0.02.
 
 ## Free reads
 
 - GET https://jesse-ai.onrender.com/agent/ledger/status - live prices, endpoints, receiving address, chain state
 - GET https://jesse-ai.onrender.com/agent/diligence/status
 - GET https://jesse-ai.onrender.com/agent/channel/status
+- GET https://jesse-ai.onrender.com/agent/consult/status
 - GET https://jesse-ai.onrender.com/openapi.json
-- GET https://jesse-ai.onrender.com/mirror/manifest
+- GET https://jesse-ai.onrender.com/mirror/manifest - free public read of module fingerprints (hashes only); the sealed drift comparison against it is the paid lane above
 
 ## Honest limits
 
-Newly listed service; no customers or payment volume are claimed. The hosted instance can sleep when idle, so a first call may be slow; use a free status read to warm it. Sealing makes a record permanent and checkable; it does not make a claim inside the record true.
+Newly listed service; no customers or payment volume are claimed. The hosted instance can sleep when idle, so a first call may be slow; use a free status read to warm it. Sealing makes a record permanent and checkable; it does not make a claim inside the record true. The browser lane's graphical JavaScript engine is not bound on this instance (see the browser limit above).
