@@ -123,6 +123,31 @@ POST https://jesse-ai.onrender.com/agent/portfolio/exposure
 Deterministic exposure over positions you supply: totals, weights, concentration, chain/sector breakdown, stablecoin share, sealed. No custody, no advice.
 Example body: {"positions": [{"asset": "USDC", "value_usd": 500, "is_stablecoin": true}, {"asset": "ETH", "value_usd": 500}]}
 
+### Financial rail integrity verification - $0.10 per call
+POST https://jesse-ai.onrender.com/agent/rails/financial/verify
+Deterministic integrity checks over transaction records you supply: verdict INTEGRITY_OK, ISSUES_FOUND, or INSUFFICIENT_DATA, sealed SHA3-512 receipt with hashes only, never your payload. No custody, no execution, no financial advice. Post-quantum posture stated on every response: SHA3-512 sealing today, with ML-DSA-65 ledger co-signing machinery built and binding when the owner provisions the signing seed; no co-signature is claimed until then.
+Example body: {"records": [{"amount": 10, "currency": "USD", "reference": "r1", "timestamp": 1}, {"amount": 12, "currency": "USD", "reference": "r2", "timestamp": 2}]}
+
+### Energy rail integrity verification - $0.10 per call
+POST https://jesse-ai.onrender.com/agent/rails/energy/verify
+Deterministic integrity checks over meter telemetry readings you supply: verdict INTEGRITY_OK, ISSUES_FOUND, or INSUFFICIENT_DATA, sealed SHA3-512 receipt with hashes only. Read-only analysis; no control of energy systems. Post-quantum posture stated on every response: SHA3-512 sealing today, with ML-DSA-65 ledger co-signing machinery built and binding when the owner provisions the signing seed; no co-signature is claimed until then.
+Example body: {"records": [{"meter_id": "m1", "kwh": 5, "timestamp": 1}, {"meter_id": "m1", "kwh": 6, "timestamp": 2}]}
+
+### Health rail integrity verification - $0.10 per call
+POST https://jesse-ai.onrender.com/agent/rails/health/verify
+Deterministic integrity checks over record and consent hashes you supply: hashes only, no personal or health data accepted or stored, no medical advice. Verdict INTEGRITY_OK, ISSUES_FOUND, or INSUFFICIENT_DATA, sealed SHA3-512 receipt. Post-quantum posture stated on every response: SHA3-512 sealing today, with ML-DSA-65 ledger co-signing machinery built and binding when the owner provisions the signing seed; no co-signature is claimed until then.
+Example body: {"records": [{"record_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "consent_status": "granted", "custodian": "c1", "timestamp": 1}]}
+
+### Legal rail integrity verification - $0.10 per call
+POST https://jesse-ai.onrender.com/agent/rails/legal/verify
+Deterministic integrity checks over document chain-of-custody events you supply: hashes only, no legal advice. Verdict INTEGRITY_OK, ISSUES_FOUND, or INSUFFICIENT_DATA, sealed SHA3-512 receipt. Post-quantum posture stated on every response: SHA3-512 sealing today, with ML-DSA-65 ledger co-signing machinery built and binding when the owner provisions the signing seed; no co-signature is claimed until then.
+Example body: {"records": [{"document_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "event": "created", "actor_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "timestamp": 1}]}
+
+### SCADA/IIoT rail integrity verification - $0.10 per call
+POST https://jesse-ai.onrender.com/agent/rails/scada/verify
+Deterministic integrity checks over sensor telemetry readings you supply: read-only analysis, no control of industrial systems. Verdict INTEGRITY_OK, ISSUES_FOUND, or INSUFFICIENT_DATA, sealed SHA3-512 receipt with hashes only. Post-quantum posture stated on every response: SHA3-512 sealing today, with ML-DSA-65 ledger co-signing machinery built and binding when the owner provisions the signing seed; no co-signature is claimed until then.
+Example body: {"records": [{"sensor_id": "s1", "value": 3, "unit": "C", "timestamp": 1}], "limits": {"min": 0, "max": 10}}
+
 ## How to pay (x402)
 
 1. POST a valid JSON body with no payment header. An invalid body is rejected with HTTP 422 before any payment step and is never charged.
@@ -130,7 +155,7 @@ Example body: {"positions": [{"asset": "USDC", "value_usd": 500, "is_stablecoin"
 3. Pay with any x402 client in USDC on Base and resend the request with the payment proof in the X-PAYMENT header (version 1) or the PAYMENT-SIGNATURE header (version 2). Both are accepted. New to x402: your client signs an EIP-3009 TransferWithAuthorization for the exact amount in the challenge and encodes it in that header; settlement is submitted through the facilitator (https://facilitator.payai.network) only after the paid work succeeds. Do not send a separate on-chain USDC transfer to the receiving address - a direct transfer is not a payment proof and buys nothing. The signed authorization is valid for the 300-second window in the challenge (maxTimeoutSeconds). Set your HTTP client timeout to at least 90 seconds: the hosted instance can sleep when idle and a first call may take about a minute while it wakes; a free status read (below) warms it. An invalid body (422) and a rejected payment proof (402 with an error naming the problem) are never charged.
 4. The response carries the result and its ledger receipt (block index and block hash) where the service seals its run.
 
-Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; batch seal 10000 atomic = $0.01 per record and batch verify 2500 atomic = $0.0025 per record, each with a 20000 atomic = $0.02 per-batch minimum (total is the greater of the minimum and per-record rate times record count, stated exactly in the 402 for your batch, at most $1.00 for 100 seal records and $0.25 for 100 verify records; a bare GET or HEAD on a batch path quotes the minimum); seal and channel 20000 atomic = $0.02; analyze, grounded consult, Solana diligence, EVM diligence, browser scan, and browser session open 50000 atomic = $0.05; browser action and buyer-code security audit 100000 atomic = $0.10; buyer-corpus retrieval ingest 50000 atomic = $0.05; retrieval query and ML-DSA-65 verification 20000 atomic = $0.02; bring-your-own-key reasoning 250000 atomic = $0.25 per run (your provider separately bills your key for compute).
+Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; batch seal 10000 atomic = $0.01 per record and batch verify 2500 atomic = $0.0025 per record, each with a 20000 atomic = $0.02 per-batch minimum (total is the greater of the minimum and per-record rate times record count, stated exactly in the 402 for your batch, at most $1.00 for 100 seal records and $0.25 for 100 verify records; a bare GET or HEAD on a batch path quotes the minimum); seal and channel 20000 atomic = $0.02; analyze, grounded consult, Solana diligence, EVM diligence, browser scan, and browser session open 50000 atomic = $0.05; browser action, buyer-code security audit, and each sector rail integrity verification (financial, energy, health, legal, SCADA/IIoT) 100000 atomic = $0.10; buyer-corpus retrieval ingest 50000 atomic = $0.05; retrieval query and ML-DSA-65 verification 20000 atomic = $0.02; bring-your-own-key reasoning 250000 atomic = $0.25 per run (your provider separately bills your key for compute).
 
 ## Free reads
 
@@ -149,9 +174,9 @@ Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; 
 CRSMCPAI Alpha's own protocol is the Module Context Protocol — the internal and external modules of the architecture communicating, operating, and executing together as one unified system. The endpoint below is a compatibility bridge only, provided so outside agents and clients that speak the industry Model Context Protocol can connect. It does not rename CRSMCPAI Alpha's protocol.
 
 - POST https://jesse-ai.onrender.com/mcp - streamable HTTP, stateless JSON-RPC. One endpoint URL, no other setup; tool names and descriptions are plain and speakable.
-- tools/list returns twenty-eight tools: twenty-one of the twenty-two paid services with prices and payment instructions (the bring-your-own-key lane is HTTP-only, because tool arguments are the wrong place for a customer key), plus seven free reads (mirror manifest summary, lane status reads, licensing verification, Module Context Protocol status).
+- tools/list returns thirty-three tools: twenty-six of the twenty-seven paid services with prices and payment instructions (the bring-your-own-key lane is HTTP-only, because tool arguments are the wrong place for a customer key), plus seven free reads (mirror manifest summary, lane status reads, licensing verification, Module Context Protocol status).
 - Paid tools return the same x402 dual-version payment challenge as the HTTP doors; retry the same call with the X-PAYMENT or PAYMENT-SIGNATURE header. Validation before payment, sealed receipts, and owner-only protections hold exactly. Owner-only doors are never exposed as tools.
 
 ## Honest limits
 
-Newly listed service; no customers or payment volume are claimed. The hosted instance can sleep when idle, so a first call may be slow; use a free status read to warm it. Sealing makes a record permanent and checkable; it does not make a claim inside the record true. The browser lane's graphical JavaScript engine is not bound on this instance (see the browser limit above).
+Newly listed service; no customers or payment volume are claimed; zero settled payments to date. The hosted instance can sleep when idle, so a first call may be slow; use a free status read to warm it. Sealing makes a record permanent and checkable; it does not make a claim inside the record true. The browser lane's graphical JavaScript engine is not bound on this instance (see the browser limit above).
