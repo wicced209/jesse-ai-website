@@ -118,6 +118,14 @@ Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; 
 - GET https://jesse-ai.onrender.com/openapi.json
 - GET https://jesse-ai.onrender.com/mirror/manifest - free public read of module fingerprints (hashes only); the sealed drift comparison against it is the paid lane above
 
+## MCP-compatible bridge
+
+CRSMCPAI Alpha's own protocol is the Module Context Protocol — the internal and external modules of the architecture communicating, operating, and executing together as one unified system. The endpoint below is a compatibility bridge only, provided so outside agents and clients that speak the industry Model Context Protocol can connect. It does not rename CRSMCPAI Alpha's protocol.
+
+- POST https://jesse-ai.onrender.com/mcp - streamable HTTP, stateless JSON-RPC. One endpoint URL, no other setup; tool names and descriptions are plain and speakable.
+- tools/list returns twenty-four tools: the seventeen paid services with prices and payment instructions, plus seven free reads (mirror manifest summary, lane status reads, licensing verification, Module Context Protocol status).
+- Paid tools return the same x402 dual-version payment challenge as the HTTP doors; retry the same call with the X-PAYMENT or PAYMENT-SIGNATURE header. Validation before payment, sealed receipts, and owner-only protections hold exactly. Owner-only doors are never exposed as tools.
+
 ## Honest limits
 
 Newly listed service; no customers or payment volume are claimed. The hosted instance can sleep when idle, so a first call may be slow; use a free status read to warm it. Sealing makes a record permanent and checkable; it does not make a claim inside the record true. The browser lane's graphical JavaScript engine is not bound on this instance (see the browser limit above).
