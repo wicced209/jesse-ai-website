@@ -103,6 +103,26 @@ POST https://jesse-ai.onrender.com/agent/byok/reason
 You supply your own provider API key in the X-Provider-Key header, so you pay your provider (OpenAI, Anthropic, Google Gemini, Groq, or OpenRouter) for model compute, and you pay us for the Jesse AI reasoning architecture wrapped around your model: draft, adversarial critique, revision, and verification passes (quad-check), deterministic local checks, grounding discipline over a corpus you may supply (claims cited as [S1], [S2]; abstention rather than invention), and a sealed Golden Ledger receipt (provider, model, verdict, hashes - never your key, prompt, corpus, or answer). Your key is used in memory for one run, sent only to that provider's official endpoint, and never stored, logged, sealed, or echoed. API keys only: consumer memberships such as ChatGPT Plus or Claude Pro do not include API access and cannot be used here, and we do not resell provider access. Four model calls are made on your key per run; if a run fails partway our payment is not settled, but your provider may have billed you for completed passes. Provider rate limits are typed abstains, never retried. Caps: prompt 8000 characters; corpus 1-10 sources, 10000 each, 40000 total.
 Example body: {"provider": "openai", "model": "gpt-4o-mini", "prompt": "Assess this plan and name its weakest step."} with header X-Provider-Key: <your provider API key>
 
+### Pre-trade risk check - $0.10 per call
+POST https://jesse-ai.onrender.com/agent/trading/pretrade-check
+Deterministic risk verification over a trade intent and market data you supply: size against liquidity, estimated price impact, slippage against your cap, staleness, concentration, your own limits. Verdict PROCEED_WITH_CAUTION, DO_NOT_PROCEED, or INSUFFICIENT_DATA, sealed with hashes only. No custody, no execution, no guaranteed outcome, no personalized financial advice.
+Example body: {"intent": {"side": "buy", "asset": "EXAMPLE", "amount_usd": 100}, "market": {"liquidity_usd": 100000, "spread_bps": 20, "price_age_seconds": 30}, "limits": {"max_slippage_bps": 100}}
+
+### Prediction probability analysis - $0.10 per call
+POST https://jesse-ai.onrender.com/agent/prediction/analyze
+Probability reasoning over prediction-market prices you supply: overround, normalized implied probabilities, edge against your estimate, evidence balance, calibration, uncertainty band, sealed. A likelihood is never a promise.
+Example body: {"question": "Will it rain tomorrow?", "outcomes": [{"name": "yes", "market_price": 0.6}, {"name": "no", "market_price": 0.45}]}
+
+### Agent decision audit - $0.10 per call
+POST https://jesse-ai.onrender.com/agent/agent-audit/decisions
+Deterministic audit of your agent decision log: missing rationale or sources, recorded limit breaches, amount spikes, disorder, duplicates, sealed with hashes only.
+Example body: {"decisions": [{"action": "buy", "asset": "EXAMPLE", "amount_usd": 100, "rationale": "signal", "data_sources": ["price feed"], "limits_respected": true}]}
+
+### Portfolio exposure summary - $0.05 per call
+POST https://jesse-ai.onrender.com/agent/portfolio/exposure
+Deterministic exposure over positions you supply: totals, weights, concentration, chain/sector breakdown, stablecoin share, sealed. No custody, no advice.
+Example body: {"positions": [{"asset": "USDC", "value_usd": 500, "is_stablecoin": true}, {"asset": "ETH", "value_usd": 500}]}
+
 ## How to pay (x402)
 
 1. POST a valid JSON body with no payment header. An invalid body is rejected with HTTP 422 before any payment step and is never charged.
@@ -129,7 +149,7 @@ Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; 
 CRSMCPAI Alpha's own protocol is the Module Context Protocol — the internal and external modules of the architecture communicating, operating, and executing together as one unified system. The endpoint below is a compatibility bridge only, provided so outside agents and clients that speak the industry Model Context Protocol can connect. It does not rename CRSMCPAI Alpha's protocol.
 
 - POST https://jesse-ai.onrender.com/mcp - streamable HTTP, stateless JSON-RPC. One endpoint URL, no other setup; tool names and descriptions are plain and speakable.
-- tools/list returns twenty-four tools: seventeen of the eighteen paid services with prices and payment instructions (the bring-your-own-key lane is HTTP-only, because tool arguments are the wrong place for a customer key), plus seven free reads (mirror manifest summary, lane status reads, licensing verification, Module Context Protocol status).
+- tools/list returns twenty-eight tools: twenty-one of the twenty-two paid services with prices and payment instructions (the bring-your-own-key lane is HTTP-only, because tool arguments are the wrong place for a customer key), plus seven free reads (mirror manifest summary, lane status reads, licensing verification, Module Context Protocol status).
 - Paid tools return the same x402 dual-version payment challenge as the HTTP doors; retry the same call with the X-PAYMENT or PAYMENT-SIGNATURE header. Validation before payment, sealed receipts, and owner-only protections hold exactly. Owner-only doors are never exposed as tools.
 
 ## Honest limits
