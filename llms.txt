@@ -98,6 +98,11 @@ POST https://jesse-ai.onrender.com/agent/pq-verify
 Post-quantum signature verification of your own material: send an ML-DSA-65 (FIPS 204) public key, message, and signature; receive a sealed valid or invalid verdict from pure-Python post-quantum primitives. Verify only; nothing is signed and no owner key is touched. An invalid verdict is a successful paid outcome. Caps validated before payment: message 20000 characters, public key exactly 1952 bytes and signature exactly 3309 bytes after base64 decoding. Receipt seals hashes only. Self-consistency and spec-construction evidence; no ACVP claim.
 Example body: {"message": "example message", "public_key_base64": "<1952-byte key, base64>", "signature_base64": "<3309-byte signature, base64>"}
 
+### Bring-your-own-key high-level reasoning - $0.25 per run
+POST https://jesse-ai.onrender.com/agent/byok/reason
+You supply your own provider API key in the X-Provider-Key header, so you pay your provider (OpenAI, Anthropic, Google Gemini, Groq, or OpenRouter) for model compute, and you pay us for the Jesse AI reasoning architecture wrapped around your model: draft, adversarial critique, revision, and verification passes (quad-check), deterministic local checks, grounding discipline over a corpus you may supply (claims cited as [S1], [S2]; abstention rather than invention), and a sealed Golden Ledger receipt (provider, model, verdict, hashes - never your key, prompt, corpus, or answer). Your key is used in memory for one run, sent only to that provider's official endpoint, and never stored, logged, sealed, or echoed. API keys only: consumer memberships such as ChatGPT Plus or Claude Pro do not include API access and cannot be used here, and we do not resell provider access. Four model calls are made on your key per run; if a run fails partway our payment is not settled, but your provider may have billed you for completed passes. Provider rate limits are typed abstains, never retried. Caps: prompt 8000 characters; corpus 1-10 sources, 10000 each, 40000 total.
+Example body: {"provider": "openai", "model": "gpt-4o-mini", "prompt": "Assess this plan and name its weakest step."} with header X-Provider-Key: <your provider API key>
+
 ## How to pay (x402)
 
 1. POST a valid JSON body with no payment header. An invalid body is rejected with HTTP 422 before any payment step and is never charged.
@@ -105,7 +110,7 @@ Example body: {"message": "example message", "public_key_base64": "<1952-byte ke
 3. Pay with any x402 client in USDC on Base and resend the request with the payment proof in the X-PAYMENT header (version 1) or the PAYMENT-SIGNATURE header (version 2). Both are accepted. New to x402: your client signs an EIP-3009 TransferWithAuthorization for the exact amount in the challenge and encodes it in that header; settlement is submitted through the facilitator (https://facilitator.payai.network) only after the paid work succeeds. Do not send a separate on-chain USDC transfer to the receiving address - a direct transfer is not a payment proof and buys nothing. The signed authorization is valid for the 300-second window in the challenge (maxTimeoutSeconds). Set your HTTP client timeout to at least 90 seconds: the hosted instance can sleep when idle and a first call may take about a minute while it wakes; a free status read (below) warms it. An invalid body (422) and a rejected payment proof (402 with an error naming the problem) are never charged.
 4. The response carries the result and its ledger receipt (block index and block hash) where the service seals its run.
 
-Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; batch seal 10000 atomic = $0.01 per record and batch verify 2500 atomic = $0.0025 per record, each with a 20000 atomic = $0.02 per-batch minimum (total is the greater of the minimum and per-record rate times record count, stated exactly in the 402 for your batch, at most $1.00 for 100 seal records and $0.25 for 100 verify records; a bare GET or HEAD on a batch path quotes the minimum); seal and channel 20000 atomic = $0.02; analyze, grounded consult, Solana diligence, EVM diligence, browser scan, and browser session open 50000 atomic = $0.05; browser action and buyer-code security audit 100000 atomic = $0.10; buyer-corpus retrieval ingest 50000 atomic = $0.05; retrieval query and ML-DSA-65 verification 20000 atomic = $0.02.
+Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; batch seal 10000 atomic = $0.01 per record and batch verify 2500 atomic = $0.0025 per record, each with a 20000 atomic = $0.02 per-batch minimum (total is the greater of the minimum and per-record rate times record count, stated exactly in the 402 for your batch, at most $1.00 for 100 seal records and $0.25 for 100 verify records; a bare GET or HEAD on a batch path quotes the minimum); seal and channel 20000 atomic = $0.02; analyze, grounded consult, Solana diligence, EVM diligence, browser scan, and browser session open 50000 atomic = $0.05; browser action and buyer-code security audit 100000 atomic = $0.10; buyer-corpus retrieval ingest 50000 atomic = $0.05; retrieval query and ML-DSA-65 verification 20000 atomic = $0.02; bring-your-own-key reasoning 250000 atomic = $0.25 per run (your provider separately bills your key for compute).
 
 ## Free reads
 
@@ -113,6 +118,7 @@ Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; 
 - GET https://jesse-ai.onrender.com/agent/diligence/status
 - GET https://jesse-ai.onrender.com/agent/channel/status
 - GET https://jesse-ai.onrender.com/agent/consult/status
+- GET https://jesse-ai.onrender.com/agent/byok/status
 - GET https://jesse-ai.onrender.com/agent/diligence/evm/status
 - POST https://jesse-ai.onrender.com/licensing/verify - free, rate-limited license validity check (license_id plus license_proof); validity only, no license is offered for sale
 - GET https://jesse-ai.onrender.com/openapi.json
@@ -123,7 +129,7 @@ Amounts: mirror drift verify 10000 atomic = $0.01; verify 5000 atomic = $0.005; 
 CRSMCPAI Alpha's own protocol is the Module Context Protocol — the internal and external modules of the architecture communicating, operating, and executing together as one unified system. The endpoint below is a compatibility bridge only, provided so outside agents and clients that speak the industry Model Context Protocol can connect. It does not rename CRSMCPAI Alpha's protocol.
 
 - POST https://jesse-ai.onrender.com/mcp - streamable HTTP, stateless JSON-RPC. One endpoint URL, no other setup; tool names and descriptions are plain and speakable.
-- tools/list returns twenty-four tools: the seventeen paid services with prices and payment instructions, plus seven free reads (mirror manifest summary, lane status reads, licensing verification, Module Context Protocol status).
+- tools/list returns twenty-four tools: seventeen of the eighteen paid services with prices and payment instructions (the bring-your-own-key lane is HTTP-only, because tool arguments are the wrong place for a customer key), plus seven free reads (mirror manifest summary, lane status reads, licensing verification, Module Context Protocol status).
 - Paid tools return the same x402 dual-version payment challenge as the HTTP doors; retry the same call with the X-PAYMENT or PAYMENT-SIGNATURE header. Validation before payment, sealed receipts, and owner-only protections hold exactly. Owner-only doors are never exposed as tools.
 
 ## Honest limits
