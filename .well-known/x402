@@ -1,0 +1,88 @@
+{
+  "x402Version": 1,
+  "service": "SOLVA Agent API",
+  "description": "Machine-to-machine services paid per call in USDC on Base through x402. No accounts, no API keys. Live endpoints serve a dual-version challenge: version 1 in the body and the version 2 offer in a PAYMENT-REQUIRED header.",
+  "discovery": "https://jesse-ai.onrender.com/openapi.json",
+  "resources": [
+    {
+      "resource": "https://jesse-ai.onrender.com/agent/ledger/seal",
+      "method": "POST",
+      "description": "Seal any JSON record into the Golden Ledger, an append-only SHA3-512 hash-chained record. You get the block index and block hash back as a receipt you can re-verify later.",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "base",
+          "maxAmountRequired": "20000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x42cF14893dE5aE59799043bE8032428FdFFB4452",
+          "mimeType": "application/json",
+          "maxTimeoutSeconds": 300
+        }
+      ]
+    },
+    {
+      "resource": "https://jesse-ai.onrender.com/agent/ledger/verify",
+      "method": "POST",
+      "description": "Re-check a sealed block against the chain. Send the block index; the hash is recomputed from the stored fields and the chain link is confirmed.",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "base",
+          "maxAmountRequired": "5000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x42cF14893dE5aE59799043bE8032428FdFFB4452",
+          "mimeType": "application/json",
+          "maxTimeoutSeconds": 300
+        }
+      ]
+    },
+    {
+      "resource": "https://jesse-ai.onrender.com/agent/analyze",
+      "method": "POST",
+      "description": "Send a question or task, with optional context data, and the Jesse AI reasoning runtime produces a written analysis. The call is receipted in the Golden Ledger by time, price, and a hash of the prompt, without storing the prompt or the analysis in that receipt.",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "base",
+          "maxAmountRequired": "50000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x42cF14893dE5aE59799043bE8032428FdFFB4452",
+          "mimeType": "application/json",
+          "maxTimeoutSeconds": 300
+        }
+      ]
+    },
+    {
+      "resource": "https://jesse-ai.onrender.com/agent/diligence",
+      "method": "POST",
+      "description": "Send a Solana token mint. The stack fetches live CoinGecko onchain data - price, liquidity, holder concentration, security flags - applies documented PASS, CAUTION, or AVOID verdict rules, and returns a sourced memo. The run is sealed with its verdict and figure sources.",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "base",
+          "maxAmountRequired": "50000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x42cF14893dE5aE59799043bE8032428FdFFB4452",
+          "mimeType": "application/json",
+          "maxTimeoutSeconds": 300
+        }
+      ]
+    },
+    {
+      "resource": "https://jesse-ai.onrender.com/agent/channel",
+      "method": "POST",
+      "description": "Send a public URL. Task fetch returns the page title and a text excerpt; task fetch_json returns parsed JSON. The source is attached and the run is sealed. Private, loopback, and credential-carrying URLs are refused.",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "base",
+          "maxAmountRequired": "20000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x42cF14893dE5aE59799043bE8032428FdFFB4452",
+          "mimeType": "application/json",
+          "maxTimeoutSeconds": 300
+        }
+      ]
+    }
+  ]
+}
