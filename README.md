@@ -1,3 +1,13 @@
+## Endpoint pointers (updated 2026-12-12)
+
+- **Primary (AWS):** https://18-225-79-249.sslip.io
+- Health: https://18-225-79-249.sslip.io/health
+- MCP bridge: https://18-225-79-249.sslip.io/mcp
+- Registry: `server.json` (v1.0.1)
+- **Backup (Render):** https://jesse-ai.onrender.com
+
+Use the AWS primary endpoint first; fall back to the Render backup only if AWS is unreachable. Machine-readable pointers are in `endpoints.json`.
+
 # Jesse AI — Public Demo Website
 
 Static single-page site where visitors can try Jesse AI live. Calls the API at `https://jesse-ai.onrender.com` directly from the browser (CORS is already enabled on the server: `access-control-allow-origin: *`). The stack's primary home is Render Free, where it has lived since 2026-11-17: the free instance sleeps after 15 quiet minutes and wakes in about a minute, and no card is on file anywhere.
