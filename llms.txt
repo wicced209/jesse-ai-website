@@ -1,3 +1,14 @@
+# Endpoint pointers (updated 2026-12-12)
+
+Primary (AWS): https://18-225-79-249.sslip.io
+Health: https://18-225-79-249.sslip.io/health
+MCP bridge: https://18-225-79-249.sslip.io/mcp
+OpenAPI: https://18-225-79-249.sslip.io/openapi.json
+Registry: server.json (v1.0.1)
+Backup (Render): https://jesse-ai.onrender.com
+
+Use the AWS primary endpoint first; fall back to the Render backup only if AWS is unreachable. Machine-readable pointers: endpoints.json. The endpoint URLs below are the Render backup; substitute the AWS primary base URL above for the same paths.
+
 # SOLVA Agent API
 
 > Machine-to-machine services from the Jesse AI stack (CRSMCPAI Alpha), paid per call in USDC on Base through the x402 protocol. No accounts, no API keys, no subscriptions: the payment is the credential. Every paid call leaves a receipt in an append-only, hash-chained Golden Ledger: what was done, when, where, why, and by who.
