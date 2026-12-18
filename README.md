@@ -3,20 +3,21 @@
 - **Primary (AWS):** https://18-225-79-249.sslip.io
 - Health: https://18-225-79-249.sslip.io/health
 - MCP bridge: https://18-225-79-249.sslip.io/mcp
-- Registry: `server.json` (v1.0.1)
+- Registry: `server.json` (v1.1.0)
+- **Primary (AWS):** https://solva-asi.duckdns.org
 - **Backup (Render):** https://jesse-ai.onrender.com
 
 Use the AWS primary endpoint first; fall back to the Render backup only if AWS is unreachable. Machine-readable pointers are in `endpoints.json`.
 
 # Jesse AI — Public Demo Website
 
-Static single-page site where visitors can try Jesse AI live. Calls the API at `https://jesse-ai.onrender.com` directly from the browser (CORS is already enabled on the server: `access-control-allow-origin: *`). The stack's primary home is Render Free, where it has lived since 2026-11-17: the free instance sleeps after 15 quiet minutes and wakes in about a minute, and no card is on file anywhere.
+Static single-page site where visitors can try Jesse AI live. Calls the API at `https://solva-asi.duckdns.org` directly from the browser (CORS is already enabled on the server: `access-control-allow-origin: *`). The stack's primary home is AWS (https://solva-asi.duckdns.org), running 24 hours. Render is backup only.
 
 ## Files
 
 - `index.html` — semantic, screen-reader-friendly page: hero, Try-It demo, capabilities, accessibility statement, about.
 - `styles.css` — high-contrast dark theme, visible focus rings, `prefers-reduced-motion` support.
-- `app.js` — POSTs `{command, user, use_llm}` to the `/command` endpoint at `jesse-ai.onrender.com` (Render), renders the reply into an `aria-live` region.
+- `app.js` — POSTs `{command, user, use_llm}` to the `/command` endpoint at `solva-asi.duckdns.org` (Render), renders the reply into an `aria-live` region.
 
 ## Recommended hosting: Cloudflare Pages (free)
 
