@@ -1,8 +1,8 @@
 ## Endpoint pointers (updated 2026-12-12)
 
-- **Primary (AWS):** https://18-225-79-249.sslip.io
-- Health: https://18-225-79-249.sslip.io/health
-- MCP bridge: https://18-225-79-249.sslip.io/mcp
+- **Primary (AWS):** https://solva-asi.duckdns.org
+- Health: https://solva-asi.duckdns.org/health
+- MCP bridge: https://solva-asi.duckdns.org/mcp
 - Registry: `server.json` (v1.1.0)
 - **Primary (AWS):** https://solva-asi.duckdns.org
 - **Backup (Render):** https://jesse-ai.onrender.com
@@ -17,7 +17,7 @@ Static single-page site where visitors can try Jesse AI live. Calls the API at `
 
 - `index.html` — semantic, screen-reader-friendly page: hero, Try-It demo, capabilities, accessibility statement, about.
 - `styles.css` — high-contrast dark theme, visible focus rings, `prefers-reduced-motion` support.
-- `app.js` — POSTs `{command, user, use_llm}` to the `/command` endpoint at `solva-asi.duckdns.org` (Render), renders the reply into an `aria-live` region.
+- `app.js` — POSTs `{command, user, use_llm}` to the `/command` endpoint at `solva-asi.duckdns.org` (AWS primary), renders the reply into an `aria-live` region.
 
 ## Recommended hosting: Cloudflare Pages (free)
 
@@ -68,7 +68,7 @@ Until then, visitors will see the friendly error message baked into `app.js`.
 
 ## Limitations
 
-- The free Render instance sleeps after 15 quiet minutes; the first call after a rest waits about a minute while it wakes.
-- The demo is only as capable as the API's public surface on Render. Audio/video generation endpoints exist on the server but are not wired into this page yet — easy follow-up.
+- AWS primary runs 24 hours; Render is backup only.
+- The demo is only as capable as the API's public surface on AWS. Audio/video generation endpoints exist on the server but are not wired into this page yet — easy follow-up.
 - No analytics, no backend, no user accounts — by design (static site).
 - Long LLM responses can take up to ~90s; the UI shows a waiting status and times out gracefully.
