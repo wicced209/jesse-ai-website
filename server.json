@@ -1,22 +1,36 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
-  "name": "io.github.wicced209/solva-mcp-bridge",
-  "title": "SOLVA MCP Bridge",
-  "description": "SOLVA Agent API MCP bridge: memory, tools, x402 payments. AWS primary, Render backup.",
-  "version": "1.0.1",
-  "websiteUrl": "https://18-225-79-249.sslip.io",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.wicced209/solva-agent-api-bridge",
+  "title": "SOLVA Agent API \u2014 MCP Bridge (47 Tools, x402 Pay-Per-Call)",
+  "description": "47 MCP tools (9 free, 38 paid): seal/verify, PQ anchor/verify, audits. x402 USDC Base.",
+  "version": "1.1.0",
+  "websiteUrl": "https://wicced209.github.io/jesse-ai-website/agent-api.html",
   "repository": {
-    "url": "https://github.com/wicced209/solva-mcp-bridge-client",
+    "url": "https://github.com/wicced209/jesse-ai-website",
     "source": "github"
   },
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://18-225-79-249.sslip.io/mcp"
-    },
-    {
-      "type": "streamable-http",
-      "url": "https://jesse-ai.onrender.com/mcp"
+      "url": "https://solva-asi.duckdns.org/mcp"
     }
-  ]
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "supportEmail": "jessefromthewest209@gmail.com",
+      "pricing": "9 free tools; 38 paid tools $0.005-$0.25 USDC on Base via x402 (batch per-record pricing in tool descriptions); full catalog 41 resources $0.005-$0.50 at https://solva-asi.duckdns.org/.well-known/x402",
+      "keywords": [
+        "mcp-server",
+        "ai-agents",
+        "x402",
+        "pay-per-call",
+        "ledger",
+        "verification",
+        "post-quantum",
+        "accessibility",
+        "audit"
+      ],
+      "honestLimits": "Newly listed; settled revenue $0 as of 2026-12-16. PQ conformance sample-vector/Wycheproof tested, not CAVP/CMVP/FIPS validated. CRSMCPAI Alpha Module Context Protocol; industry MCP is a compatibility bridge only."
+    }
+  }
 }
