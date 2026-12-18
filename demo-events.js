@@ -11,7 +11,7 @@
  * immutable ledger. Owner views traffic via GET /demo/events.
  */
 (function () {
-    var API_BASE = 'https://jesse-ai.onrender.com';
+    var API_BASE = 'https://solva-asi.duckdns.org';
 
     var sid = 'unknown';
     try {

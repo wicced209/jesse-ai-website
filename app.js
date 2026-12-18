@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const convoToggle = document.getElementById('convo-toggle');
     let convoMode = false;
 
-    const API_BASE = 'https://jesse-ai.onrender.com';
+    const API_BASE = 'https://solva-asi.duckdns.org';
 
     /* ---------- helpers ---------- */
 
